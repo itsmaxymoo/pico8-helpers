@@ -163,3 +163,37 @@ sm_reset(GAME_OVER) -- clear state stack and set this as the only state
 ```
 
 It's recommended to implement all your update/render logic within states and just push an initial state when the cart loads.
+
+## Graphics
+
+### ssprr
+
+Draw a region from the sprite sheet rotated by `theta`.
+
+Signature: `ssprr(ssx, ssy, ssw, ssh, cx, cy, sx, sy, theta)`
+
+The region (defined by `ss[x/y]` + `ss[w/h]` bounding box) is initially drawn on the screen at (sx, sy)
+and rotated about a point (cx, cy) in screen coordinates.
+
+```lua
+function ssprr(ssx,ssy,ssw,ssh,cx,cy,sx,sy,theta)
+    local s,c=sin(theta),cos(theta)
+    local ox,oy=sx-cx,sy-cy
+    ox,oy=cx+ox*c+oy*s,cy-ox*s+oy*c
+
+    local bw,bh=(abs(c)*ssw+abs(s)*ssh)/2,(abs(s)*ssw+abs(c)*ssh)/2
+
+    for y=flr(oy-bh-1),flr(oy+bh+1) do
+        for x=flr(ox-bw-1),flr(ox+bw+1) do
+            local u,v=x+.5-ox,y+.5-oy
+            u,v=flr(ssx+ssw/2+u*c-v*s),
+                flr(ssy+ssh/2+u*s+v*c)
+
+            if u>=ssx and u<ssx+ssw and v>=ssy and v<ssy+ssh then
+                local col=sget(u,v)
+                if col>0 then pset(x,y,col) end
+            end
+        end
+    end
+end
+```
